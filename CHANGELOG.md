@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.10 — 2026-12-15
+
+适配 DeepSeek Harness `0.3.0-rc.2`，并提前放开 `0.3.x` 的兼容声明。运行时代码未改动。
+
+**兼容性**
+
+- `engines.dsh` 从 `>=0.2.2-rc.1 <0.3.0` 放宽为 `>=0.2.2-rc.1 <0.4.0-0`。Harness 用 `semver.satisfies(..., { includePrerelease: true })` 检查该范围：旧范围只会放行 `0.3.0` 的预发布版，`0.3.0` 正式版及之后的 `0.3.x` 会被拒绝；新范围覆盖 `0.3.0-rc.2`、`0.3.0` 正式版与后续 `0.3.x`，同时不放入 `0.4.0` 的预发布版。
+- `engines.node` 从 `>=24.9.0` 改为 `^24.22.3 || >=26.13.1`，与 Harness `0.3.0` 的运行要求一致；CI 的 Node 版本固定为 `24.22.3`。
+- 逐项对照 `0.2.2-rc.5` 起的升级项：只有工具根注册表、React 19 客户端与 Node 版本要求涉及本插件所用的面。插件只调用 `ctx.tools.register(tool)`（未使用已移除的 `{ when }` 等 API），客户端只用 `React.createElement` 与 hooks；`ctx.web.registerFetchProvider`、`ctx.webServer.register`、`ctx.clientModules`、`ctx.slots` 仍可用。
+
+**验证**
+
+- 在 Windows + DeepSeek Harness 桌面版 `0.3.0-rc.2` 上实测：插件行加载为 active，`tailtransit` 工具可调用，`web_fetch` 经出口节点出网，`sidebar.panellist` 与 `main` 槽位中的 `tailtransit` 占用者均为 active。
+- transport、noproxy、probe、sensitive-gate 测试通过。
+
 ## 0.2.9 — 2026-11-23
 
 让 macOS 真正可用。0.2.5 ~ 0.2.8 的文档写着支持 macOS，但 `start()` 在非 Windows 平台直接返回 `unsupported`，插件在这台 Mac 上只注册了面板、从未启动过 daemon。
